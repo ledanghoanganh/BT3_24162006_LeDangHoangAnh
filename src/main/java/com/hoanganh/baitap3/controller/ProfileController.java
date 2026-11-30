@@ -31,6 +31,11 @@ public class ProfileController {
 
     @GetMapping
     public String profilePage(HttpSession session, Model model) {
+        Object flash = session.getAttribute("flash_success");
+        if (flash != null) {
+            model.addAttribute("message", flash);
+            session.removeAttribute("flash_success");
+        }
         User currentUser = (User) session.getAttribute("account");
         User latestUser = userService.findById(currentUser.getId());
         if (latestUser != null) {

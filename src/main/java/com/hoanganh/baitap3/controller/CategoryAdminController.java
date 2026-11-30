@@ -4,9 +4,11 @@ import java.util.List;
 import java.util.Optional;
 import java.util.stream.IntStream;
 
+import com.hoanganh.baitap3.dto.CategoryModel;
 import com.hoanganh.baitap3.entity.Category;
 import com.hoanganh.baitap3.service.FileStorageService;
 import com.hoanganh.baitap3.service.ICategoryService;
+import org.springframework.beans.BeanUtils;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
@@ -14,25 +16,36 @@ import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.ModelMap;
 import org.springframework.util.StringUtils;
+import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 
+/**
+ * CRUD + Tìm kiếm + Phân trang Category dùng Thymeleaf & Thymeleaf Layout Dialect.
+ */
 @Controller
 @RequestMapping("/admin")
 @RequiredArgsConstructor
 public class CategoryAdminController {
 
+    private static final String VIEW_LIST_PAGED = "admin/categories/searchpaginated";
+    private static final String VIEW_LIST_ALL = "admin/categories/list";
+    private static final String VIEW_FORM = "admin/categories/addOrEdit";
+    private static final String VIEW_DETAIL = "admin/categories/view";
+    private static final String REDIRECT_LIST = "redirect:/admin/categories/searchpaginated";
+
     private final ICategoryService cateService;
     private final FileStorageService fileStorageService;
 
-    // Hiển thị danh sách có Tìm kiếm & Phân trang
+    // ===== Danh sách có Tìm kiếm & Phân trang =====
     @RequestMapping({"/categories", "/category/list", "/categories/searchpaginated"})
     public String searchPaginated(
             ModelMap model,
@@ -69,124 +82,151 @@ public class CategoryAdminController {
         }
 
         model.addAttribute("categoryPage", resultPage);
-        model.addAttribute("listcate", resultPage.getContent());
-        return "admin/category-list";
+        return VIEW_LIST_PAGED;
     }
 
+    // ===== Danh sách toàn bộ (không phân trang) =====
+    @GetMapping("/categories/list")
+    public String listAll(ModelMap model) {
+        model.addAttribute("categories", cateService.findAll());
+        return VIEW_LIST_ALL;
+    }
+
+    // ===== Form thêm mới =====
     @GetMapping({"/category/add", "/categories/add"})
-    public String addForm() {
-        return "admin/category-add";
+    public String addForm(ModelMap model) {
+        CategoryModel cateModel = new CategoryModel();
+        cateModel.setIsEdit(false);
+        cateModel.setStatus(1);
+        model.addAttribute("category", cateModel);
+        return VIEW_FORM;
     }
 
-    @PostMapping({"/category/insert", "/categories/insert"})
-    public String insertCategory(
-            @RequestParam(value = "categoryname", defaultValue = "") String categoryname,
-            @RequestParam(value = "status", defaultValue = "1") int status,
-            @RequestParam(value = "images", required = false) String imagesUrl,
-            @RequestParam(value = "images1", required = false) MultipartFile imagesFile,
-            ModelMap model,
-            RedirectAttributes redirectAttributes) {
-        String cleanName = categoryname.trim();
-        if (cleanName.length() < 2 || cleanName.length() > 50) {
-            model.addAttribute("error", "Tên danh mục phải từ 2 đến 50 ký tự");
-            return "admin/category-add";
-        }
-
-        Category category = new Category();
-        category.setCategoryname(cleanName);
-        category.setStatus(status);
-
-        try {
-            if (imagesFile != null && !imagesFile.isEmpty()) {
-                category.setImages(fileStorageService.storeFile(imagesFile, "", ".png"));
-            } else if (StringUtils.hasText(imagesUrl)) {
-                category.setImages(imagesUrl.trim());
-            } else {
-                category.setImages("avatar.png");
-            }
-        } catch (Exception e) {
-            model.addAttribute("error", "Lỗi tải ảnh danh mục: " + e.getMessage());
-            return "admin/category-add";
-        }
-
-        cateService.insert(category);
-        redirectAttributes.addFlashAttribute("message", "Thêm danh mục '" + cleanName + "' thành công!");
-        return "redirect:/admin/categories/searchpaginated";
-    }
-
+    // ===== Form chỉnh sửa =====
     @GetMapping({"/category/edit", "/categories/edit"})
-    public String editByQuery(@RequestParam(value = "id", required = false) Integer id, ModelMap model) {
-        if (id != null) {
-            model.addAttribute("cate", cateService.findById(id));
-        }
-        return "admin/category-edit";
+    public String editByQuery(@RequestParam(value = "id", required = false) Integer id,
+                              ModelMap model, RedirectAttributes redirectAttributes) {
+        return prepareEdit(id, model, redirectAttributes);
     }
 
     @GetMapping("/categories/edit/{id}")
-    public String editByPath(@PathVariable("id") Integer id, ModelMap model) {
-        model.addAttribute("cate", cateService.findById(id));
-        return "admin/category-edit";
+    public String editByPath(@PathVariable("id") Integer id,
+                             ModelMap model, RedirectAttributes redirectAttributes) {
+        return prepareEdit(id, model, redirectAttributes);
     }
 
-    @PostMapping({"/category/update", "/categories/update"})
-    public String updateCategory(
-            @RequestParam("categoryid") int categoryid,
-            @RequestParam(value = "categoryname", defaultValue = "") String categoryname,
-            @RequestParam(value = "status", defaultValue = "1") int status,
-            @RequestParam(value = "images", required = false) String imagesUrl,
-            @RequestParam(value = "images1", required = false) MultipartFile imagesFile,
+    private String prepareEdit(Integer id, ModelMap model, RedirectAttributes redirectAttributes) {
+        Category entity = (id != null) ? cateService.findById(id) : null;
+        if (entity == null) {
+            redirectAttributes.addFlashAttribute("error", "Không tìm thấy danh mục cần sửa!");
+            return REDIRECT_LIST;
+        }
+        CategoryModel cateModel = new CategoryModel();
+        BeanUtils.copyProperties(entity, cateModel, "videos");
+        cateModel.setIsEdit(true);
+        model.addAttribute("category", cateModel);
+        return VIEW_FORM;
+    }
+
+    // ===== Xem chi tiết =====
+    @GetMapping("/categories/view/{id}")
+    public String viewCategory(@PathVariable("id") Integer id, ModelMap model,
+                               RedirectAttributes redirectAttributes) {
+        Category entity = cateService.findById(id);
+        if (entity == null) {
+            redirectAttributes.addFlashAttribute("error", "Không tìm thấy danh mục!");
+            return REDIRECT_LIST;
+        }
+        model.addAttribute("category", entity);
+        model.addAttribute("videoCount", entity.getVideos() != null ? entity.getVideos().size() : 0);
+        return VIEW_DETAIL;
+    }
+
+    // ===== Lưu (Thêm mới / Cập nhật) =====
+    @PostMapping({"/categories/saveOrUpdate", "/category/insert", "/categories/insert",
+            "/category/update", "/categories/update"})
+    public String saveOrUpdate(
+            @Valid @ModelAttribute("category") CategoryModel cateModel,
+            BindingResult result,
             ModelMap model,
             RedirectAttributes redirectAttributes) {
-        Category category = cateService.findById(categoryid);
-        if (category == null) {
-            category = new Category();
-            category.setCategoryid(categoryid);
-        }
-        String fileOld = (category.getImages() != null) ? category.getImages() : "avatar.png";
-        String cleanName = categoryname.trim();
-        category.setCategoryname(cleanName);
-        category.setStatus(status);
 
-        if (cleanName.length() < 2 || cleanName.length() > 50) {
-            model.addAttribute("error", "Tên danh mục phải từ 2 đến 50 ký tự");
-            model.addAttribute("cate", category);
-            return "admin/category-edit";
+        if (result.hasErrors()) {
+            return VIEW_FORM;
         }
+
+        String cleanName = cateModel.getCategoryname().trim();
+        boolean isEdit = Boolean.TRUE.equals(cateModel.getIsEdit()) && cateModel.getCategoryid() != null;
 
         try {
-            if (imagesFile != null && !imagesFile.isEmpty()) {
-                fileStorageService.deleteLocalFile(fileOld);
-                category.setImages(fileStorageService.storeFile(imagesFile, "", ".png"));
-            } else if (StringUtils.hasText(imagesUrl)) {
-                category.setImages(imagesUrl.trim());
+            if (isEdit) {
+                Category entity = cateService.findById(cateModel.getCategoryid());
+                if (entity == null) {
+                    redirectAttributes.addFlashAttribute("error", "Danh mục không tồn tại!");
+                    return REDIRECT_LIST;
+                }
+                String fileOld = StringUtils.hasText(entity.getImages()) ? entity.getImages() : "avatar.png";
+                entity.setCategoryname(cleanName);
+                entity.setStatus(cateModel.getStatus());
+
+                if (cateModel.getImagesFile() != null && !cateModel.getImagesFile().isEmpty()) {
+                    fileStorageService.deleteLocalFile(fileOld);
+                    entity.setImages(fileStorageService.storeFile(cateModel.getImagesFile(), "", ".png"));
+                } else if (StringUtils.hasText(cateModel.getImages())) {
+                    entity.setImages(cateModel.getImages().trim());
+                } else {
+                    entity.setImages(fileOld);
+                }
+                cateService.update(entity);
+                redirectAttributes.addFlashAttribute("message", "Cập nhật danh mục thành công!");
             } else {
-                category.setImages(fileOld);
+                if (cateService.findByCategoryname(cleanName) != null) {
+                    model.addAttribute("error", "Danh mục '" + cleanName + "' đã tồn tại!");
+                    return VIEW_FORM;
+                }
+                Category entity = new Category();
+                entity.setCategoryname(cleanName);
+                entity.setStatus(cateModel.getStatus());
+
+                if (cateModel.getImagesFile() != null && !cateModel.getImagesFile().isEmpty()) {
+                    entity.setImages(fileStorageService.storeFile(cateModel.getImagesFile(), "", ".png"));
+                } else if (StringUtils.hasText(cateModel.getImages())) {
+                    entity.setImages(cateModel.getImages().trim());
+                } else {
+                    entity.setImages("avatar.png");
+                }
+                cateService.insert(entity);
+                redirectAttributes.addFlashAttribute("message", "Thêm danh mục '" + cleanName + "' thành công!");
             }
         } catch (Exception e) {
-            model.addAttribute("error", "Lỗi cập nhật ảnh: " + e.getMessage());
-            model.addAttribute("cate", category);
-            return "admin/category-edit";
+            model.addAttribute("error", "Lỗi xử lý ảnh/lưu danh mục: " + e.getMessage());
+            return VIEW_FORM;
         }
-
-        cateService.update(category);
-        redirectAttributes.addFlashAttribute("message", "Cập nhật danh mục thành công!");
-        return "redirect:/admin/categories/searchpaginated";
+        return REDIRECT_LIST;
     }
 
+    // ===== Xóa =====
     @GetMapping({"/category/delete", "/categories/delete"})
     public String deleteByQuery(@RequestParam(value = "id", required = false) Integer id,
                                 RedirectAttributes redirectAttributes) {
-        if (id != null) {
-            cateService.delete(id);
-            redirectAttributes.addFlashAttribute("message", "Đã xóa danh mục #" + id);
-        }
-        return "redirect:/admin/categories/searchpaginated";
+        return doDelete(id, redirectAttributes);
     }
 
     @GetMapping("/categories/delete/{id}")
     public String deleteByPath(@PathVariable("id") Integer id, RedirectAttributes redirectAttributes) {
-        cateService.delete(id);
-        redirectAttributes.addFlashAttribute("message", "Đã xóa danh mục #" + id);
-        return "redirect:/admin/categories/searchpaginated";
+        return doDelete(id, redirectAttributes);
+    }
+
+    private String doDelete(Integer id, RedirectAttributes redirectAttributes) {
+        if (id != null) {
+            try {
+                cateService.delete(id);
+                redirectAttributes.addFlashAttribute("message", "Đã xóa danh mục #" + id);
+            } catch (Exception e) {
+                redirectAttributes.addFlashAttribute("error",
+                        "Không thể xóa danh mục (đang liên kết dữ liệu video): " + e.getMessage());
+            }
+        }
+        return REDIRECT_LIST;
     }
 }
