@@ -123,6 +123,18 @@
 			<version>1.36.0</version>
 		</dependency>
 
+		<!-- 6. Spring Boot Starter Thymeleaf -->
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-thymeleaf</artifactId>
+		</dependency>
+
+		<!-- 7. Thymeleaf Layout Dialect (layout:decorate & layout:fragment) -->
+		<dependency>
+			<groupId>nz.net.ultraq.thymeleaf</groupId>
+			<artifactId>thymeleaf-layout-dialect</artifactId>
+		</dependency>
+
 		<!-- 5. Thư viện BCrypt (Chỉ lấy bộ mã hóa mật khẩu, không bị Spring Security chặn form CSRF) -->
 		<dependency>
 			<groupId>org.springframework.security</groupId>

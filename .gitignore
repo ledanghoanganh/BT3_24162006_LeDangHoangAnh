@@ -33,4 +33,14 @@ build/
 ### VS Code ###
 .vscode/
 
+### AI Skills & Local Tools ###
+.agents/
+.agent/
+design-system/
+
+### Env, Logs, Archives & OS ###
 .env
+*.log
+*.zip
+.DS_Store
+Thumbs.db
