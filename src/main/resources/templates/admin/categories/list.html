@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{admin/layout-admin.html}">
+<head>
+    <title th:text="#{nav.allCategories}">Tất cả danh mục</title>
+</head>
+<body>
+<section layout:fragment="content">
+
+    <div class="vh-page-header">
+        <div class="vh-title-group">
+            <div class="vh-title-icon vh-icon-indigo">
+                <i class="fa fa-list"></i>
+            </div>
+            <div>
+                <h1 class="vh-page-title" th:text="#{nav.allCategories}">Tất cả danh mục</h1>
+                <p class="vh-page-subtitle" th:text="#{category.list.subtitle}">...</p>
+            </div>
+        </div>
+        <div class="d-flex gap-2">
+            <a th:href="@{/admin/categories/searchpaginated}" class="btn btn-outline-secondary rounded-pill px-3">
+                <i class="fa fa-table-list me-1"></i><span th:text="#{category.btn.paged}">Xem phân trang</span></a>
+            <a th:href="@{/admin/categories/add}" class="btn btn-primary rounded-pill px-3 fw-semibold">
+                <i class="fa fa-plus me-1"></i><span th:text="#{category.btn.add}">Thêm mới</span></a>
+        </div>
+    </div>
+
+    <div class="card vh-card">
+        <div class="card-body p-0">
+            <div class="text-center text-muted py-5" th:if="${categories == null or categories.isEmpty()}"
+                 th:text="#{category.list.empty}">Không có dữ liệu</div>
+
+            <div class="table-responsive" th:if="${categories != null and !categories.isEmpty()}">
+                <table class="table vh-table align-middle">
+                    <thead>
+                    <tr>
+                        <th style="width:70px" th:text="#{category.field.stt}">STT</th>
+                        <th style="width:80px" th:text="#{category.field.id}">Mã</th>
+                        <th th:text="#{category.field.name}">Tên</th>
+                        <th style="width:150px" th:text="#{category.field.status}">Trạng thái</th>
+                        <th style="width:160px" class="text-end" th:text="#{category.field.action}">Hành động</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="category, iStat : ${categories}">
+                        <td class="text-muted vh-tabular" th:text="${iStat.index + 1}">1</td>
+                        <td class="text-muted vh-tabular">#[[${category.categoryid}]]</td>
+                        <td class="fw-semibold text-dark" th:text="${category.categoryname}">Tên</td>
+                        <td>
+                            <span class="vh-badge vh-badge-success" th:if="${category.status == 1}"
+                                  th:text="#{category.status.active}">Hoạt động</span>
+                            <span class="vh-badge vh-badge-danger" th:unless="${category.status == 1}"
+                                  th:text="#{category.status.locked}">Khóa</span>
+                        </td>
+                        <td class="text-end">
+                            <a th:href="@{/admin/categories/view/{id}(id=${category.categoryid})}"
+                               class="btn btn-sm btn-outline-info vh-icon-btn me-1"><i class="fa fa-info"></i></a>
+                            <a th:href="@{/admin/categories/edit/{id}(id=${category.categoryid})}"
+                               class="btn btn-sm btn-outline-primary vh-icon-btn me-1"><i class="fa fa-edit"></i></a>
+                            <a th:href="@{/admin/categories/delete/{id}(id=${category.categoryid})}"
+                               class="btn btn-sm btn-outline-danger vh-icon-btn"
+                               onclick="return confirm('Xác nhận xóa?');"><i class="fa fa-trash"></i></a>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</section>
+</body>
+</html>

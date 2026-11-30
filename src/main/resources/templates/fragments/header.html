@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+<div th:fragment="header">
+    <nav class="navbar vh-navbar navbar-dark py-2">
+        <div class="container-fluid px-3 px-lg-4">
+            <div class="d-flex align-items-center gap-2">
+                <button class="btn btn-outline-light btn-sm d-lg-none" type="button"
+                        data-bs-toggle="offcanvas" data-bs-target="#mobileSidebar" aria-label="Menu">
+                    <i class="fa fa-bars"></i>
+                </button>
+                <a class="navbar-brand vh-brand-link d-flex align-items-center gap-2 mb-0" th:href="@{/home}">
+                    <img th:src="@{/images/avatar.jpg}"
+                         onerror="this.onerror=null;this.src='/images/avatar-placeholder.svg';"
+                         alt="Lê Đặng Hoàng Anh" class="vh-brand-avatar">
+                    <span class="d-flex flex-column lh-sm">
+                        <span class="vh-brand-title">VideoHub</span>
+                        <small class="text-white-50 vh-tabular" style="font-size: 11.5px;">Lê Đặng Hoàng Anh - 24162006</small>
+                    </span>
+                </a>
+            </div>
+
+            <div class="d-flex align-items-center gap-2 gap-md-3 ms-auto">
+                <span class="vh-lang-pill d-none d-sm-inline-flex">
+                    <a href="?language=vi_VN">VI</a>
+                    <span class="text-white-50">|</span>
+                    <a href="?language=en">EN</a>
+                </span>
+
+                <div class="dropdown" th:if="${session.account != null}">
+                    <button class="btn vh-user-btn dropdown-toggle d-flex align-items-center gap-2"
+                            type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                        <i class="fa fa-user-circle fs-6"></i>
+                        <span th:text="${!#strings.isEmpty(session.account.fullname) ? session.account.fullname : session.account.username}">User</span>
+                        <span class="badge rounded-pill bg-danger" th:if="${session.account.roleid == 1}" th:text="#{role.admin}">Admin</span>
+                        <span class="badge rounded-pill bg-warning text-dark" th:if="${session.account.roleid == 2}" th:text="#{role.manager}">Manager</span>
+                        <span class="badge rounded-pill bg-info text-dark" th:if="${session.account.roleid != 1 and session.account.roleid != 2}" th:text="#{role.user}">User</span>
+                    </button>
+                    <ul class="dropdown-menu dropdown-menu-end vh-dropdown-menu">
+                        <li>
+                            <div class="dropdown-header">
+                                <strong class="text-dark">@[[${session.account.username}]]</strong>
+                                <div class="small text-muted" th:text="${session.account.email}">email</div>
+                            </div>
+                        </li>
+                        <li><hr class="dropdown-divider"></li>
+                        <li>
+                            <a class="dropdown-item" th:href="@{/profile}">
+                                <i class="fa fa-id-card me-2 text-primary fa-fw"></i><span th:text="#{nav.profile}">Hồ sơ cá nhân</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a class="dropdown-item" th:href="@{/video}">
+                                <i class="fa fa-film me-2 text-secondary fa-fw"></i><span th:text="#{nav.myVideos}">Video của tôi</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a class="dropdown-item" th:href="@{/video/upload}">
+                                <i class="fa fa-upload me-2 text-success fa-fw"></i><span th:text="#{nav.uploadVideo}">Upload Video mới</span>
+                            </a>
+                        </li>
+                        <li th:if="${session.account.roleid == 1 or session.account.roleid == 2}">
+                            <a class="dropdown-item" th:href="@{/admin/categories/searchpaginated}">
+                                <i class="fa fa-shield-alt me-2 text-warning fa-fw"></i><span th:text="#{nav.adminPortal}">Quản trị hệ thống</span>
+                            </a>
+                        </li>
+                        <li><hr class="dropdown-divider"></li>
+                        <li>
+                            <a class="dropdown-item text-danger" th:href="@{/logout}">
+                                <i class="fa fa-sign-out-alt me-2 fa-fw"></i><span th:text="#{nav.logout}">Đăng xuất</span>
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+
+                <div class="d-flex align-items-center gap-2" th:if="${session.account == null}">
+                    <a th:href="@{/login}" class="btn btn-warning btn-sm fw-semibold rounded-pill px-3">
+                        <i class="fa fa-sign-in-alt me-1"></i><span th:text="#{nav.login}">Đăng nhập</span>
+                    </a>
+                    <a th:href="@{/register}" class="btn btn-outline-light btn-sm rounded-pill px-3">
+                        <i class="fa fa-user-plus me-1"></i><span th:text="#{nav.register}">Đăng ký</span>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </nav>
+</div>
+</body>
+</html>

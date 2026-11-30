@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{admin/layout-admin.html}">
+<head>
+    <title>Thêm Video Mới</title>
+</head>
+<body>
+<section layout:fragment="content">
+    <div class="vh-page-header">
+        <div class="vh-title-group">
+            <div class="vh-title-icon vh-icon-rose">
+                <i class="fa fa-video-camera"></i>
+            </div>
+            <div>
+                <h1 class="vh-page-title">Thêm Video Mới</h1>
+                <p class="vh-page-subtitle">Nhập thông tin và tải lên video để phát trên hệ thống</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="card vh-card" style="max-width: 800px;">
+        <div class="card-header fw-semibold vh-heading">
+            <i class="fa fa-info-circle me-2 text-danger"></i>Thông tin Video
+        </div>
+        <div class="card-body p-4">
+            <div class="alert alert-danger py-2 mb-3 border-0" th:if="${error != null}">
+                <i class="fa fa-exclamation-triangle me-1"></i> [[${error}]]
+            </div>
+
+            <form th:action="@{/admin/video/insert}" method="post" enctype="multipart/form-data">
+                <div class="mb-3">
+                    <label class="form-label fw-semibold">Mã Video (VideoId): <span class="text-danger">*</span></label>
+                    <input type="text" name="videoId" class="form-control" placeholder="VD: VID15"
+                           th:value="${video != null ? video.videoId : ''}" required autofocus>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label fw-semibold">Tiêu đề Video: <span class="text-danger">*</span></label>
+                    <input type="text" name="title" class="form-control" placeholder="Nhập tiêu đề video"
+                           th:value="${video != null ? video.title : ''}" required>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label fw-semibold">Mô tả Video:</label>
+                    <textarea name="description" rows="3" class="form-control" placeholder="Nhập nội dung mô tả video"
+                              th:text="${video != null ? video.description : ''}"></textarea>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label fw-semibold">Ảnh Poster Thumbnail (Upload File):</label>
+                    <input type="file" name="posterFile" class="form-control" accept="image/*">
+                    <div class="form-text">Hoặc nhập URL ảnh trực tuyến:</div>
+                    <input type="text" name="posterUrl" class="form-control mt-1" placeholder="https://example.com/poster.jpg">
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label fw-semibold">File Video .mp4 (Upload File):</label>
+                    <input type="file" name="videoFile" class="form-control" accept="video/mp4,video/*">
+                    <div class="form-text">Hoặc nhập tên file/URL video mẫu (mặc định: sample.mp4):</div>
+                    <input type="text" name="videoPathUrl" class="form-control mt-1" placeholder="sample.mp4">
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label fw-semibold">Danh mục (Category):</label>
+                    <select name="categoryId" class="form-select">
+                        <option value="">-- Chọn danh mục (Không bắt buộc) --</option>
+                        <option th:each="c : ${categories}" th:value="${c.categoryid}" th:text="${c.categoryname}">Cate</option>
+                    </select>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label fw-semibold">Trạng thái:</label>
+                    <select name="active" class="form-select">
+                        <option value="1">Hoạt động (Active)</option>
+                        <option value="0">Tạm khóa (Inactive)</option>
+                    </select>
+                </div>
+
+                <div class="mt-4 pt-3 border-top d-flex gap-2">
+                    <button type="submit" class="btn btn-primary rounded-pill px-4 fw-semibold">
+                        <i class="fa fa-save me-1"></i> Lưu Video
+                    </button>
+                    <a th:href="@{/admin/videos}" class="btn btn-outline-secondary rounded-pill px-3">Hủy bỏ</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</section>
+</body>
+</html>

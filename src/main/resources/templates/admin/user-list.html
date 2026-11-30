@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{admin/layout-admin.html}">
+<head>
+    <title>Quản lý Người dùng</title>
+    <style>
+        .user-avatar-sm {
+            width: 42px;
+            height: 42px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 2px solid #E2E8F0;
+        }
+    </style>
+</head>
+<body>
+<section layout:fragment="content">
+    <div class="vh-page-header">
+        <div class="vh-title-group">
+            <div class="vh-title-icon vh-icon-indigo">
+                <i class="fa fa-users"></i>
+            </div>
+            <div>
+                <h1 class="vh-page-title">Quản lý Người dùng</h1>
+                <p class="vh-page-subtitle">Thêm, sửa, xóa, tìm kiếm và phân trang tài khoản trong hệ thống</p>
+            </div>
+        </div>
+        <a th:href="@{/admin/users/add}" class="btn btn-primary rounded-pill px-3 fw-semibold">
+            <i class="fa fa-user-plus me-1"></i> Thêm người dùng mới
+        </a>
+    </div>
+
+    <div class="alert alert-success alert-dismissible fade show shadow-sm border-0" role="alert" th:if="${message != null}">
+        <i class="fa fa-check-circle me-2"></i> [[${message}]]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+    <div class="alert alert-danger alert-dismissible fade show shadow-sm border-0" role="alert" th:if="${error != null}">
+        <i class="fa fa-exclamation-triangle me-2"></i> [[${error}]]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+
+    <div class="card vh-card">
+        <div class="card-header d-flex justify-content-between align-items-center flex-wrap gap-2">
+            <span class="fw-semibold vh-heading"><i class="fa fa-list me-2 text-primary"></i>Danh sách tài khoản</span>
+            <span class="vh-badge vh-badge-indigo vh-tabular">Tổng: [[${userPage.totalElements}]] tài khoản</span>
+        </div>
+
+        <div class="card-body p-0">
+            <div class="p-3 border-bottom bg-white d-flex flex-wrap justify-content-between align-items-center gap-2">
+                <form th:action="@{/admin/users/searchpaginated}" method="get" class="d-flex align-items-center gap-2">
+                    <input type="hidden" name="keyword" th:value="${keyword}"/>
+                    <label class="small text-muted mb-0">Hiển thị:</label>
+                    <select name="size" class="form-select form-select-sm w-auto" onchange="this.form.submit()">
+                        <option value="5" th:selected="${userPage.size == 5}">5</option>
+                        <option value="10" th:selected="${userPage.size == 10}">10</option>
+                        <option value="15" th:selected="${userPage.size == 15}">15</option>
+                        <option value="20" th:selected="${userPage.size == 20}">20</option>
+                    </select>
+                    <span class="small text-muted">tài khoản / trang</span>
+                </form>
+
+                <form th:action="@{/admin/users/searchpaginated}" method="get" class="d-flex gap-2">
+                    <input type="hidden" name="size" th:value="${userPage.size}"/>
+                    <div class="input-group input-group-sm">
+                        <span class="input-group-text bg-light border-end-0 text-muted"><i class="fa fa-search"></i></span>
+                        <input type="text" name="keyword" th:value="${keyword}" class="form-control border-start-0"
+                               placeholder="Tìm username, họ tên, email, SĐT..." style="min-width: 240px;">
+                        <button type="submit" class="btn btn-primary">Tìm kiếm</button>
+                        <a th:if="${!#strings.isEmpty(keyword)}"
+                           th:href="@{/admin/users/searchpaginated(size=${userPage.size})}"
+                           class="btn btn-outline-secondary">Xóa lọc</a>
+                    </div>
+                </form>
+            </div>
+
+            <div class="text-center py-5 text-muted" th:if="${!userPage.hasContent()}">
+                <i class="fa fa-user-slash fa-2x mb-2 d-block opacity-50"></i> Không tìm thấy người dùng nào.
+            </div>
+
+            <div class="table-responsive" th:if="${userPage.hasContent()}">
+                <table class="table vh-table align-middle">
+                    <thead>
+                    <tr>
+                        <th style="width: 60px;">STT</th>
+                        <th style="width: 75px;">Avatar</th>
+                        <th>Tài khoản / Họ tên</th>
+                        <th>Email / SĐT</th>
+                        <th style="width: 120px;">Vai trò</th>
+                        <th style="width: 135px;">Trạng thái</th>
+                        <th style="width: 130px;" class="text-end">Hành động</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="u, STT : ${userPage.content}">
+                        <td class="fw-semibold text-muted vh-tabular"
+                            th:text="${userPage.number * userPage.size + STT.index + 1}">1</td>
+                        <td>
+                            <img th:if="${!#strings.isEmpty(u.avatar) and u.avatar.startsWith('http')}"
+                                 th:src="${u.avatar}" class="user-avatar-sm" th:alt="${u.username}"/>
+                            <img th:if="${!#strings.isEmpty(u.avatar) and !u.avatar.startsWith('http')}"
+                                 th:src="@{/image(fname=${u.avatar})}" class="user-avatar-sm" th:alt="${u.username}"
+                                 onerror="this.onerror=null;this.src='/images/avatar-placeholder.svg';"/>
+                            <img th:if="${#strings.isEmpty(u.avatar)}"
+                                 src="/images/avatar-placeholder.svg" class="user-avatar-sm" th:alt="${u.username}"/>
+                        </td>
+                        <td>
+                            <div class="fw-semibold text-dark" th:text="${!#strings.isEmpty(u.fullname) ? u.fullname : u.username}">Name</div>
+                            <div class="small text-muted">@[[${u.username}]]</div>
+                        </td>
+                        <td>
+                            <div class="small"><i class="fa fa-envelope me-1 text-primary"></i>[[${u.email}]]</div>
+                            <div class="small text-muted vh-tabular">
+                                <i class="fa fa-phone me-1"></i>
+                                <span th:text="${!#strings.isEmpty(u.phone) ? u.phone : 'Chưa cập nhật'}">phone</span>
+                            </div>
+                        </td>
+                        <td>
+                            <span th:if="${u.roleid == 1}" class="vh-badge vh-badge-rose">Admin</span>
+                            <span th:if="${u.roleid == 2}" class="vh-badge vh-badge-warning">Manager</span>
+                            <span th:if="${u.roleid != 1 and u.roleid != 2}" class="vh-badge vh-badge-indigo">User</span>
+                        </td>
+                        <td>
+                            <span th:if="${u.status == 1}" class="vh-badge vh-badge-success">Hoạt động</span>
+                            <span th:unless="${u.status == 1}" class="vh-badge vh-badge-slate">Chưa kích hoạt</span>
+                        </td>
+                        <td class="text-end">
+                            <a th:href="@{/admin/users/edit/{id}(id=${u.id})}" class="btn btn-sm btn-outline-primary vh-icon-btn me-1" title="Sửa">
+                                <i class="fa fa-pencil"></i>
+                            </a>
+                            <a th:if="${session.account != null and session.account.id != u.id}"
+                               th:href="@{/admin/users/delete/{id}(id=${u.id})}"
+                               class="btn btn-sm btn-outline-danger vh-icon-btn" title="Xóa"
+                               onclick="return confirm('Bạn chắc chắn muốn xóa tài khoản này?');">
+                                <i class="fa fa-trash"></i>
+                            </a>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="card-footer" th:if="${userPage.totalPages > 1}">
+            <nav aria-label="Phân trang người dùng">
+                <ul class="pagination pagination-sm justify-content-center mb-0">
+                    <li class="page-item" th:each="pageNumber : ${pageNumbers}"
+                        th:classappend="${pageNumber == userPage.number + 1} ? 'active'">
+                        <a class="page-link"
+                           th:href="@{/admin/users/searchpaginated(keyword=${keyword},size=${userPage.size},page=${pageNumber})}"
+                           th:text="${pageNumber}">1</a>
+                    </li>
+                </ul>
+            </nav>
+        </div>
+    </div>
+</section>
+</body>
+</html>

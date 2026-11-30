@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{admin/layout-admin.html}">
+<head>
+    <title th:text="#{category.detail.title}">Chi tiết danh mục</title>
+</head>
+<body>
+<section layout:fragment="content">
+
+    <div class="vh-page-header">
+        <div class="vh-title-group">
+            <div class="vh-title-icon vh-icon-indigo">
+                <i class="fa fa-circle-info"></i>
+            </div>
+            <div>
+                <h1 class="vh-page-title" th:text="#{category.detail.title}">Chi tiết danh mục</h1>
+                <p class="vh-page-subtitle vh-tabular">#[[${category.categoryid}]]</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="card vh-card" style="max-width: 760px;">
+        <div class="card-body p-4">
+            <div class="row g-4 align-items-center">
+                <div class="col-md-4 text-center">
+                    <img th:if="${category.images != null and category.images.startsWith('http')}"
+                         th:src="${category.images}" class="img-fluid rounded-3 border bg-light p-2"
+                         style="max-height:200px;object-fit:contain;">
+                    <img th:if="${category.images != null and !category.images.startsWith('http')}"
+                         th:src="@{/image(fname=${category.images})}" class="img-fluid rounded-3 border bg-light p-2"
+                         style="max-height:200px;object-fit:contain;"
+                         onerror="this.onerror=null;this.src='/images/avatar-placeholder.svg';">
+                </div>
+                <div class="col-md-8">
+                    <dl class="row mb-0 gy-2">
+                        <dt class="col-sm-4 text-muted" th:text="#{category.field.id}">Mã</dt>
+                        <dd class="col-sm-8 vh-tabular fw-semibold">#[[${category.categoryid}]]</dd>
+
+                        <dt class="col-sm-4 text-muted" th:text="#{category.field.name}">Tên</dt>
+                        <dd class="col-sm-8 fw-bold fs-5" th:text="${category.categoryname}">Tên</dd>
+
+                        <dt class="col-sm-4 text-muted" th:text="#{category.field.status}">Trạng thái</dt>
+                        <dd class="col-sm-8">
+                            <span class="vh-badge vh-badge-success" th:if="${category.status == 1}"
+                                  th:text="#{category.status.active}">Hoạt động</span>
+                            <span class="vh-badge vh-badge-danger" th:unless="${category.status == 1}"
+                                  th:text="#{category.status.locked}">Khóa</span>
+                        </dd>
+
+                        <dt class="col-sm-4 text-muted" th:text="#{category.field.videoCount}">Số video</dt>
+                        <dd class="col-sm-8 vh-tabular"><span class="vh-badge vh-badge-indigo">[[${videoCount}]]</span></dd>
+                    </dl>
+                </div>
+            </div>
+        </div>
+        <div class="card-footer d-flex gap-2">
+            <a th:href="@{/admin/categories/edit/{id}(id=${category.categoryid})}" class="btn btn-primary rounded-pill px-4">
+                <i class="fa fa-edit me-1"></i><span th:text="#{category.btn.edit}">Sửa</span></a>
+            <a th:href="@{/admin/categories/searchpaginated}" class="btn btn-outline-secondary rounded-pill px-3">
+                <i class="fa fa-arrow-left me-1"></i><span th:text="#{category.btn.back}">Quay lại</span></a>
+        </div>
+    </div>
+</section>
+</body>
+</html>

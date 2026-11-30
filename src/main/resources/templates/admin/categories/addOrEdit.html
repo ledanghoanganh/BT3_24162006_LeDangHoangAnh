@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{admin/layout-admin.html}">
+<head>
+    <title th:text="${category.isEdit} ? #{category.edit.title} : #{category.add.title}">Danh mục</title>
+</head>
+<body>
+<section layout:fragment="content">
+
+    <div class="vh-page-header">
+        <div class="vh-title-group">
+            <div class="vh-title-icon vh-icon-indigo">
+                <i class="fa fa-pen-to-square"></i>
+            </div>
+            <div>
+                <h1 class="vh-page-title" th:text="${category.isEdit} ? #{category.edit.title} : #{category.add.title}">Danh mục</h1>
+                <p class="vh-page-subtitle" th:text="#{category.form.subtitle}">...</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="card vh-card" style="max-width: 760px;">
+        <div class="card-header fw-semibold vh-heading">
+            <i class="fa fa-edit me-2 text-primary"></i>
+            <span th:text="${category.isEdit} ? #{category.edit.title} : #{category.add.title}">Danh mục</span>
+            <span class="vh-tabular text-muted" th:if="${category.isEdit}">#[[${category.categoryid}]]</span>
+        </div>
+        <div class="card-body p-4">
+            <div class="alert alert-danger py-2 border-0" th:if="${error != null}">
+                <i class="fa fa-exclamation-triangle me-1"></i>[[${error}]]
+            </div>
+
+            <form th:action="@{/admin/categories/saveOrUpdate}" th:object="${category}"
+                  method="post" enctype="multipart/form-data">
+                <input type="hidden" th:field="*{isEdit}"/>
+
+                <div class="mb-3" th:if="${category.isEdit}">
+                    <label class="form-label fw-semibold" th:text="#{category.field.id}">Mã</label>
+                    <input type="text" th:field="*{categoryid}" class="form-control bg-light vh-tabular" readonly>
+                </div>
+
+                <div class="mb-3">
+                    <label for="categoryname" class="form-label fw-semibold" th:text="#{category.field.name}">Tên</label>
+                    <input type="text" id="categoryname" th:field="*{categoryname}" class="form-control"
+                           th:classappend="${#fields.hasErrors('categoryname')} ? 'is-invalid'">
+                    <div class="invalid-feedback" th:if="${#fields.hasErrors('categoryname')}"
+                         th:errors="*{categoryname}">Lỗi</div>
+                </div>
+
+                <div class="mb-3" th:if="${category.isEdit and category.images != null}">
+                    <label class="form-label fw-semibold d-block" th:text="#{category.field.image}">Hình ảnh</label>
+                    <img th:if="${category.images.startsWith('http')}" th:src="${category.images}"
+                         width="110" height="82" style="object-fit:cover;" class="rounded-3 border bg-light">
+                    <img th:unless="${category.images.startsWith('http')}"
+                         th:src="@{/image(fname=${category.images})}"
+                         width="110" height="82" style="object-fit:cover;" class="rounded-3 border bg-light"
+                         onerror="this.onerror=null;this.src='/images/avatar-placeholder.svg';">
+                </div>
+
+                <div class="mb-3">
+                    <label for="images" class="form-label fw-semibold" th:text="#{category.field.imageUrl}">Link ảnh</label>
+                    <input type="text" id="images" th:field="*{images}" class="form-control"
+                           placeholder="https://example.com/image.jpg">
+                </div>
+
+                <div class="mb-3">
+                    <label for="imagesFile" class="form-label fw-semibold" th:text="#{category.field.imageUpload}">Upload</label>
+                    <input type="file" id="imagesFile" name="imagesFile" class="form-control" accept="image/*">
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label fw-semibold d-block" th:text="#{category.field.status}">Trạng thái</label>
+                    <div class="form-check form-check-inline">
+                        <input class="form-check-input" type="radio" id="statusActive" th:field="*{status}" value="1">
+                        <label class="form-check-label" for="statusActive" th:text="#{category.status.active}">Hoạt động</label>
+                    </div>
+                    <div class="form-check form-check-inline">
+                        <input class="form-check-input" type="radio" id="statusLocked" th:field="*{status}" value="0">
+                        <label class="form-check-label" for="statusLocked" th:text="#{category.status.locked}">Khóa</label>
+                    </div>
+                </div>
+
+                <div class="pt-3 border-top d-flex gap-2">
+                    <button type="submit" class="btn btn-primary rounded-pill px-4 fw-semibold">
+                        <i class="fa fa-save me-1"></i>
+                        <span th:text="${category.isEdit} ? #{category.btn.update} : #{category.btn.save}">Lưu</span>
+                    </button>
+                    <a th:href="@{/admin/categories/searchpaginated}" class="btn btn-outline-secondary rounded-pill px-3"
+                       th:text="#{category.btn.cancel}">Hủy bỏ</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</section>
+</body>
+</html>

@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{admin/layout-admin.html}">
+<head>
+    <title>Chỉnh Sửa Video</title>
+</head>
+<body>
+<section layout:fragment="content">
+    <div class="vh-page-header">
+        <div class="vh-title-group">
+            <div class="vh-title-icon vh-icon-rose">
+                <i class="fa fa-pen-to-square"></i>
+            </div>
+            <div>
+                <h1 class="vh-page-title">Chỉnh Sửa Video</h1>
+                <p class="vh-page-subtitle">Cập nhật thông tin, thay đổi ảnh poster hoặc video clip</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="card vh-card" style="max-width: 800px;">
+        <div class="card-header fw-semibold vh-heading">
+            <i class="fa fa-info-circle me-2 text-danger"></i>Cập nhật Video: <strong>[[${video.videoId}]]</strong>
+        </div>
+        <div class="card-body p-4">
+            <div class="alert alert-danger py-2 mb-3 border-0" th:if="${error != null}">
+                <i class="fa fa-exclamation-triangle me-1"></i> [[${error}]]
+            </div>
+
+            <form th:action="@{/admin/video/update}" method="post" enctype="multipart/form-data">
+                <input type="hidden" name="videoId" th:value="${video.videoId}">
+
+                <div class="mb-3">
+                    <label class="form-label fw-semibold">Mã Video (Không được sửa):</label>
+                    <input type="text" class="form-control bg-light" th:value="${video.videoId}" disabled>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label fw-semibold">Tiêu đề Video: <span class="text-danger">*</span></label>
+                    <input type="text" name="title" class="form-control" th:value="${video.title}" required>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label fw-semibold">Mô tả Video:</label>
+                    <textarea name="description" rows="3" class="form-control" th:text="${video.description}"></textarea>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label fw-semibold d-block">Ảnh Poster Thumbnail:</label>
+                    <div class="mb-2" th:if="${!#strings.isEmpty(video.poster)}">
+                        <img th:if="${video.poster.startsWith('http')}" th:src="${video.poster}"
+                             style="width: 128px; height: 74px; object-fit: cover; border-radius: 8px; border: 1px solid #E2E8F0;">
+                        <img th:unless="${video.poster.startsWith('http')}" th:src="@{/image(fname=${video.poster})}"
+                             style="width: 128px; height: 74px; object-fit: cover; border-radius: 8px; border: 1px solid #E2E8F0;">
+                    </div>
+                    <input type="file" name="posterFile" class="form-control" accept="image/*">
+                    <div class="form-text">Hoặc đổi URL ảnh online:</div>
+                    <input type="text" name="posterUrl" class="form-control mt-1" th:value="${video.poster}">
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label fw-semibold">File Video .mp4 (Đang dùng: <code>[[${video.videoPath}]]</code>):</label>
+                    <input type="file" name="videoFile" class="form-control" accept="video/mp4,video/*">
+                    <div class="form-text">Tải lên video mới nếu muốn thay thế video hiện tại.</div>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label fw-semibold">Danh mục (Category):</label>
+                    <select name="categoryId" class="form-select">
+                        <option value="">-- Chọn danh mục --</option>
+                        <option th:each="c : ${categories}" th:value="${c.categoryid}" th:text="${c.categoryname}"
+                                th:selected="${video.category != null and video.category.categoryid == c.categoryid}">Cate</option>
+                    </select>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label fw-semibold">Trạng thái:</label>
+                    <select name="active" class="form-select">
+                        <option value="1" th:selected="${video.active == 1}">Hoạt động (Active)</option>
+                        <option value="0" th:selected="${video.active == 0}">Tạm khóa (Inactive)</option>
+                    </select>
+                </div>
+
+                <div class="mt-4 pt-3 border-top d-flex gap-2">
+                    <button type="submit" class="btn btn-primary rounded-pill px-4 fw-semibold">
+                        <i class="fa fa-save me-1"></i> Cập nhật Video
+                    </button>
+                    <a th:href="@{/admin/videos}" class="btn btn-outline-secondary rounded-pill px-3">Hủy bỏ</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</section>
+</body>
+</html>

@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout.html}">
+<head>
+    <title>Tải Lên Video Mới</title>
+</head>
+<body>
+<section layout:fragment="content">
+    <div style="max-width: 800px;" class="mx-auto">
+        <div class="vh-page-header">
+            <div class="vh-title-group">
+                <div class="vh-title-icon vh-icon-rose">
+                    <i class="fa fa-cloud-upload"></i>
+                </div>
+                <div>
+                    <h1 class="vh-page-title">Tải Lên Video Mới</h1>
+                    <p class="vh-page-subtitle">Chia sẻ video của bạn lên kênh cá nhân và trang chủ hệ thống</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="card vh-card">
+            <div class="card-body p-4">
+                <div class="alert alert-danger py-2 mb-3 border-0" th:if="${error != null}">
+                    <i class="fa fa-exclamation-triangle me-1"></i> [[${error}]]
+                </div>
+
+                <form th:action="@{/video/upload}" method="post" enctype="multipart/form-data">
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Tiêu đề Video: <span class="text-danger">*</span></label>
+                        <input type="text" name="title" class="form-control" placeholder="Nhập tiêu đề video của bạn" required autofocus>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Mô tả Video:</label>
+                        <textarea name="description" rows="3" class="form-control" placeholder="Mô tả nội dung video"></textarea>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold"><i class="fa fa-image me-1"></i> Ảnh bìa Poster (Thumbnail):</label>
+                        <input type="file" name="posterFile" class="form-control" accept="image/*">
+                        <small class="text-muted">Hoặc dán URL ảnh trực tiếp nếu không tải file từ máy:</small>
+                        <input type="text" name="posterUrl" class="form-control mt-1" placeholder="https://example.com/poster.jpg">
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold"><i class="fa fa-video me-1"></i> File Video (.mp4): <span class="text-danger">*</span></label>
+                        <input type="file" name="videoFile" class="form-control" accept="video/mp4,video/*">
+                        <small class="text-muted">Hoặc dán URL video mp4 trực tiếp:</small>
+                        <input type="text" name="videoPathUrl" class="form-control mt-1" placeholder="https://example.com/sample.mp4">
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Chuyên mục:</label>
+                        <select name="categoryId" class="form-select">
+                            <option value="">-- Chọn danh mục (Không bắt buộc) --</option>
+                            <option th:each="c : ${categories}" th:value="${c.categoryid}" th:text="${c.categoryname}">Cate</option>
+                        </select>
+                    </div>
+
+                    <div class="mt-4 pt-3 border-top d-flex gap-2">
+                        <button type="submit" class="btn btn-primary rounded-pill px-4 fw-semibold">
+                            <i class="fa fa-upload me-1"></i> Tải lên ngay
+                        </button>
+                        <a th:href="@{/video}" class="btn btn-outline-secondary rounded-pill px-3">Hủy bỏ</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</section>
+</body>
+</html>

@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout-auth.html}">
+<head>
+    <title>Đăng ký tài khoản</title>
+</head>
+<body>
+<div layout:fragment="content">
+    <div class="card vh-auth-card border-0 my-3" style="width: 100%; max-width: 480px;">
+        <div class="card-body p-4 p-md-5">
+            <div class="text-center mb-4">
+                <div class="vh-title-icon vh-icon-indigo mx-auto mb-3" style="width:54px;height:54px;font-size:1.35rem;">
+                    <i class="fa fa-user-plus"></i>
+                </div>
+                <h4 class="fw-bold mb-1">Tạo Tài Khoản Mới</h4>
+                <p class="text-muted small mb-0">Điền các thông tin bên dưới để đăng ký</p>
+            </div>
+
+            <div class="alert alert-danger py-2 mb-3 small border-0" th:if="${alert != null}">
+                <i class="fa fa-exclamation-circle me-1"></i> [[${alert}]]
+            </div>
+
+            <form th:action="@{/register}" method="post">
+                <div class="mb-3">
+                    <label class="form-label small fw-semibold text-secondary">Tên đăng nhập <span class="text-danger">*</span></label>
+                    <div class="input-group">
+                        <span class="input-group-text bg-light text-muted"><i class="fa fa-user"></i></span>
+                        <input type="text" name="username" class="form-control" placeholder="Tên đăng nhập (3-50 ký tự)" required autofocus>
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label small fw-semibold text-secondary">Họ và tên <span class="text-danger">*</span></label>
+                    <div class="input-group">
+                        <span class="input-group-text bg-light text-muted"><i class="fa fa-id-card"></i></span>
+                        <input type="text" name="fullname" class="form-control" placeholder="Họ và tên của bạn" required>
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label small fw-semibold text-secondary">Email <span class="text-danger">*</span></label>
+                    <div class="input-group">
+                        <span class="input-group-text bg-light text-muted"><i class="fa fa-envelope"></i></span>
+                        <input type="email" name="email" class="form-control" placeholder="example@gmail.com" required>
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label small fw-semibold text-secondary">Số điện thoại</label>
+                    <div class="input-group">
+                        <span class="input-group-text bg-light text-muted"><i class="fa fa-phone"></i></span>
+                        <input type="tel" name="phone" class="form-control vh-tabular" placeholder="0901234567">
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label small fw-semibold text-secondary">Mật khẩu <span class="text-danger">*</span></label>
+                    <div class="input-group">
+                        <span class="input-group-text bg-light text-muted"><i class="fa fa-lock"></i></span>
+                        <input type="password" name="password" class="form-control" placeholder="Tối thiểu 6 ký tự" required>
+                    </div>
+                </div>
+
+                <div class="mb-4">
+                    <label class="form-label small fw-semibold text-secondary">Nhập lại mật khẩu <span class="text-danger">*</span></label>
+                    <div class="input-group">
+                        <span class="input-group-text bg-light text-muted"><i class="fa fa-check-circle"></i></span>
+                        <input type="password" name="repassword" class="form-control" placeholder="Xác nhận lại mật khẩu" required>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn btn-primary rounded-pill w-100 py-2 fw-semibold mb-3">
+                    <i class="fa fa-check me-1"></i> Tạo tài khoản
+                </button>
+
+                <div class="text-center small text-muted">
+                    Đã có tài khoản? <a th:href="@{/login}" class="fw-semibold text-decoration-none">Đăng nhập ngay</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+</body>
+</html>

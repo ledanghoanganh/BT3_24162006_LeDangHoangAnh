@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout.html}">
+<head>
+    <title>Trang chủ</title>
+</head>
+<body>
+<section layout:fragment="content">
+    <!-- Hero banner gọn -->
+    <div class="vh-hero-banner d-flex flex-wrap justify-content-between align-items-center gap-3">
+        <div>
+            <span class="vh-badge vh-badge-indigo mb-2">
+                <i class="fa fa-sparkles"></i> VideoHub Platform
+            </span>
+            <h1 class="h4 fw-bold mb-1">Khám phá Danh mục &amp; Video nổi bật</h1>
+            <p class="text-muted small mb-0">Tìm kiếm nhanh danh mục sản phẩm và xem Top 10 video mới nhất trên hệ thống.</p>
+        </div>
+        <div class="d-flex gap-2">
+            <a th:if="${session.account != null}" th:href="@{/video/upload}" class="btn btn-primary rounded-pill px-3 fw-semibold">
+                <i class="fa fa-upload me-1"></i> Upload Video
+            </a>
+            <a th:if="${session.account == null}" th:href="@{/login}" class="btn btn-primary rounded-pill px-3 fw-semibold">
+                <i class="fa fa-sign-in-alt me-1"></i> Đăng nhập ngay
+            </a>
+        </div>
+    </div>
+
+    <!-- 1. DANH SÁCH DANH MỤC -->
+    <div class="card vh-card mb-4">
+        <div class="card-header d-flex flex-wrap justify-content-between align-items-center gap-3">
+            <h4 class="mb-0 fw-bold vh-heading d-flex align-items-center gap-2 fs-5">
+                <span class="vh-title-icon vh-icon-indigo" style="width:36px;height:36px;font-size:.95rem;">
+                    <i class="fa fa-list"></i>
+                </span>
+                Danh sách danh mục
+            </h4>
+
+            <form th:action="@{/home}" method="get" class="d-flex align-items-center gap-2">
+                <div class="input-group input-group-sm">
+                    <span class="input-group-text bg-light border-end-0 text-muted"><i class="fa fa-search"></i></span>
+                    <input type="text" name="search" th:value="${searchKeyword}" class="form-control border-start-0"
+                           placeholder="Tìm kiếm danh mục..." style="min-width: 210px;">
+                    <button class="btn btn-primary px-3" type="submit">Tìm kiếm</button>
+                </div>
+                <a th:if="${session.account != null and session.account.roleid == 1}"
+                   th:href="@{/admin/categories/add}" class="btn btn-sm btn-outline-primary rounded-pill px-3 text-nowrap">
+                    <i class="fa fa-plus me-1"></i> Thêm danh mục
+                </a>
+            </form>
+        </div>
+
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table vh-table align-middle">
+                    <thead>
+                    <tr>
+                        <th class="text-center" style="width: 70px;">STT</th>
+                        <th class="text-center" style="width: 160px;">Hình ảnh</th>
+                        <th>Tên danh mục</th>
+                        <th class="text-center" style="width: 150px;">Trạng thái</th>
+                        <th class="text-end" style="width: 130px;"
+                            th:if="${session.account != null and session.account.roleid == 1}">Thao tác</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:if="${listcate == null or listcate.isEmpty()}">
+                        <td th:attr="colspan=${session.account != null and session.account.roleid == 1 ? 5 : 4}"
+                            class="text-center py-5 text-muted">
+                            <i class="fa fa-folder-open fa-2x mb-2 opacity-50 d-block"></i>
+                            Chưa có danh mục nào được tìm thấy.
+                        </td>
+                    </tr>
+                    <tr th:each="cate, STT : ${listcate}">
+                        <td class="text-center fw-semibold text-muted vh-tabular" th:text="${STT.index + 1}">1</td>
+                        <td class="text-center">
+                            <a th:href="@{/products(id=${cate.categoryid},name=${cate.categoryname})}">
+                                <img th:if="${cate.images != null and cate.images.startsWith('http')}"
+                                     th:src="${cate.images}" th:alt="${cate.categoryname}"
+                                     height="68" width="112" class="rounded-3 border bg-light" style="object-fit:cover;"
+                                     onerror="this.onerror=null;this.src='/images/avatar-placeholder.svg';"/>
+                                <img th:if="${cate.images != null and !cate.images.startsWith('http') and !#strings.isEmpty(cate.images)}"
+                                     th:src="@{/image(fname=${cate.images})}" th:alt="${cate.categoryname}"
+                                     height="68" width="112" class="rounded-3 border bg-light" style="object-fit:cover;"
+                                     onerror="this.onerror=null;this.src='/images/avatar-placeholder.svg';"/>
+                                <img th:if="${cate.images == null or #strings.isEmpty(cate.images)}"
+                                     src="/images/avatar-placeholder.svg" th:alt="${cate.categoryname}"
+                                     height="68" width="112" class="rounded-3 border bg-light" style="object-fit:cover;"/>
+                            </a>
+                        </td>
+                        <td>
+                            <a th:href="@{/products(id=${cate.categoryid},name=${cate.categoryname})}"
+                               class="fw-semibold text-decoration-none text-dark fs-6"
+                               th:text="${cate.categoryname}">Danh mục</a>
+                        </td>
+                        <td class="text-center">
+                            <span th:if="${cate.status == 1}" class="vh-badge vh-badge-success">Hoạt động</span>
+                            <span th:unless="${cate.status == 1}" class="vh-badge vh-badge-danger">Khóa</span>
+                        </td>
+                        <td class="text-end" th:if="${session.account != null and session.account.roleid == 1}">
+                            <a th:href="@{/admin/categories/edit/{id}(id=${cate.categoryid})}"
+                               class="btn btn-sm btn-outline-primary vh-icon-btn me-1" title="Sửa">
+                                <i class="fa fa-edit"></i>
+                            </a>
+                            <a th:href="@{/admin/categories/delete/{id}(id=${cate.categoryid})}"
+                               class="btn btn-sm btn-outline-danger vh-icon-btn" title="Xóa"
+                               onclick="return confirm('Bạn có chắc chắn muốn xóa không?');">
+                                <i class="fa fa-trash"></i>
+                            </a>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- 2. TOP 10 VIDEO MỚI NHẤT -->
+    <div id="latest-videos" class="card vh-card">
+        <div class="card-header d-flex justify-content-between align-items-center flex-wrap gap-2">
+            <h4 class="mb-0 fw-bold vh-heading d-flex align-items-center gap-2 fs-5">
+                <span class="vh-title-icon vh-icon-rose" style="width:36px;height:36px;font-size:.95rem;">
+                    <i class="fa fa-play-circle"></i>
+                </span>
+                Top 10 Video Mới Nhất
+            </h4>
+            <a th:href="@{/video}" class="btn btn-sm btn-outline-primary rounded-pill px-3">
+                <i class="fa fa-th-list me-1"></i> Xem tất cả Video của bạn
+            </a>
+        </div>
+        <div class="card-body p-4">
+            <div class="row row-cols-1 row-cols-sm-2 row-cols-md-3 row-cols-lg-4 g-4">
+                <div class="col" th:each="vid : ${latestVideos}">
+                    <div class="vh-video-card h-100 d-flex flex-column">
+                        <a th:href="@{/video/detail(id=${vid.videoId})}" class="vh-video-thumb-wrap d-block">
+                            <img th:if="${vid.poster != null and vid.poster.startsWith('http')}"
+                                 th:src="${vid.poster}" th:alt="${vid.title}">
+                            <img th:unless="${vid.poster != null and vid.poster.startsWith('http')}"
+                                 th:src="@{/image(fname=${vid.poster})}" th:alt="${vid.title}"
+                                 onerror="this.onerror=null;this.src='/images/avatar-placeholder.svg';">
+                        </a>
+                        <div class="p-3 d-flex flex-column flex-grow-1">
+                            <h6 class="fw-bold mb-2" style="height: 42px; overflow: hidden; line-height: 1.35;">
+                                <a th:href="@{/video/detail(id=${vid.videoId})}"
+                                   class="text-dark text-decoration-none" th:title="${vid.title}"
+                                   th:text="${vid.title}">Title</a>
+                            </h6>
+                            <p class="small text-muted mb-2">
+                                <i class="fa fa-user me-1 text-primary"></i>
+                                <span th:text="${vid.user != null ? vid.user.fullname : 'Admin'}">Admin</span>
+                            </p>
+                            <div class="mt-auto d-flex justify-content-between align-items-center pt-2 border-top">
+                                <span class="small text-muted vh-tabular">
+                                    <i class="fa fa-eye me-1"></i> [[${vid.views}]]
+                                </span>
+                                <a th:href="@{/video/detail(id=${vid.videoId})}" class="btn btn-sm vh-btn-rose rounded-pill px-3">
+                                    <i class="fa fa-play me-1"></i> Xem ngay
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+</body>
+</html>

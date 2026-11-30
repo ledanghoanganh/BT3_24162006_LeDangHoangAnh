@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{admin/layout-admin.html}">
+<head>
+    <title th:text="#{category.list.title}">Quản lý danh mục</title>
+</head>
+<body>
+<section layout:fragment="content">
+
+    <div class="vh-page-header">
+        <div class="vh-title-group">
+            <div class="vh-title-icon vh-icon-indigo">
+                <i class="fa fa-folder-open"></i>
+            </div>
+            <div>
+                <h1 class="vh-page-title" th:text="#{category.list.title}">Quản lý danh mục</h1>
+                <p class="vh-page-subtitle" th:text="#{category.list.subtitle}">...</p>
+            </div>
+        </div>
+        <div class="d-flex gap-2">
+            <a th:href="@{/admin/categories/list}" class="btn btn-outline-secondary rounded-pill px-3">
+                <i class="fa fa-list me-1"></i><span th:text="#{category.btn.all}">Xem tất cả</span></a>
+            <a th:href="@{/admin/categories/add}" class="btn btn-primary rounded-pill px-3 fw-semibold">
+                <i class="fa fa-plus me-1"></i><span th:text="#{category.btn.add}">Thêm mới</span></a>
+        </div>
+    </div>
+
+    <div class="alert alert-success alert-dismissible fade show shadow-sm border-0" th:if="${message != null}">
+        <i class="fa fa-check-circle me-2"></i>[[${message}]]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+    <div class="alert alert-danger alert-dismissible fade show shadow-sm border-0" th:if="${error != null}">
+        <i class="fa fa-exclamation-triangle me-2"></i>[[${error}]]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+
+    <div class="card vh-card">
+        <div class="card-header d-flex justify-content-between align-items-center flex-wrap gap-2">
+            <span class="fw-semibold vh-heading">
+                <i class="fa fa-table-list me-2 text-primary"></i><span th:text="#{category.list.cardTitle}">Danh sách</span>
+            </span>
+            <span class="vh-badge vh-badge-indigo vh-tabular">
+                <span th:text="#{category.list.total}">Tổng</span>: [[${categoryPage.totalElements}]]
+            </span>
+        </div>
+
+        <div class="card-body p-0">
+            <div class="p-3 border-bottom bg-white">
+                <form th:action="@{/admin/categories/searchpaginated}" method="get" class="d-flex gap-2">
+                    <input type="hidden" name="size" th:value="${categoryPage.size}"/>
+                    <div class="input-group" style="max-width: 480px;">
+                        <span class="input-group-text bg-light border-end-0 text-muted"><i class="fa fa-search"></i></span>
+                        <input type="text" name="name" th:value="${name}" class="form-control border-start-0"
+                               th:placeholder="#{category.search.placeholder}">
+                        <button type="submit" class="btn btn-primary px-3">
+                            <span th:text="#{category.btn.search}">Tìm</span>
+                        </button>
+                        <a th:if="${name != null}"
+                           th:href="@{/admin/categories/searchpaginated(size=${categoryPage.size})}"
+                           class="btn btn-outline-secondary" th:text="#{category.btn.clear}">Xóa lọc</a>
+                    </div>
+                </form>
+            </div>
+
+            <div class="text-center text-muted py-5" th:if="${!categoryPage.hasContent()}">
+                <i class="fa fa-folder-open fa-2x d-block mb-2 opacity-50"></i>
+                <span th:text="#{category.list.empty}">Không có dữ liệu</span>
+            </div>
+
+            <div class="table-responsive" th:if="${categoryPage.hasContent()}">
+                <table class="table vh-table align-middle">
+                    <thead>
+                    <tr>
+                        <th style="width:70px" th:text="#{category.field.stt}">STT</th>
+                        <th style="width:80px" th:text="#{category.field.id}">Mã</th>
+                        <th style="width:110px" th:text="#{category.field.image}">Hình</th>
+                        <th th:text="#{category.field.name}">Tên</th>
+                        <th style="width:150px" th:text="#{category.field.status}">Trạng thái</th>
+                        <th style="width:160px" class="text-end" th:text="#{category.field.action}">Hành động</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="category, iStat : ${categoryPage.content}">
+                        <td class="fw-semibold text-muted vh-tabular"
+                            th:text="${categoryPage.number * categoryPage.size + iStat.index + 1}">1</td>
+                        <td class="text-muted vh-tabular">#[[${category.categoryid}]]</td>
+                        <td>
+                            <img th:if="${category.images != null and category.images.startsWith('http')}"
+                                 th:src="${category.images}" th:alt="${category.categoryname}"
+                                 width="64" height="48" style="object-fit:cover;" class="rounded-3 border bg-light">
+                            <img th:if="${category.images != null and !category.images.startsWith('http')}"
+                                 th:src="@{/image(fname=${category.images})}" th:alt="${category.categoryname}"
+                                 width="64" height="48" style="object-fit:cover;" class="rounded-3 border bg-light"
+                                 onerror="this.onerror=null;this.src='/images/avatar-placeholder.svg';">
+                        </td>
+                        <td class="fw-semibold text-dark" th:text="${category.categoryname}">Tên</td>
+                        <td>
+                            <span class="vh-badge vh-badge-success" th:if="${category.status == 1}">
+                                <i class="fa fa-circle" style="font-size:7px;"></i>
+                                <span th:text="#{category.status.active}">Hoạt động</span>
+                            </span>
+                            <span class="vh-badge vh-badge-danger" th:unless="${category.status == 1}">
+                                <i class="fa fa-circle" style="font-size:7px;"></i>
+                                <span th:text="#{category.status.locked}">Khóa</span>
+                            </span>
+                        </td>
+                        <td class="text-end">
+                            <a th:href="@{/admin/categories/view/{id}(id=${category.categoryid})}"
+                               class="btn btn-sm btn-outline-info vh-icon-btn me-1" th:title="#{category.btn.view}">
+                                <i class="fa fa-info"></i></a>
+                            <a th:href="@{/admin/categories/edit/{id}(id=${category.categoryid})}"
+                               class="btn btn-sm btn-outline-primary vh-icon-btn me-1" th:title="#{category.btn.edit}">
+                                <i class="fa fa-edit"></i></a>
+                            <button type="button" class="btn btn-sm btn-outline-danger vh-icon-btn" th:title="#{category.btn.delete}"
+                                    th:data-id="${category.categoryid}" th:data-name="${category.categoryname}"
+                                    onclick="showConfirmation(this.dataset.id, this.dataset.name)">
+                                <i class="fa fa-trash"></i></button>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="card-footer">
+            <div class="row align-items-center g-2">
+                <div class="col-md-4">
+                    <form th:action="@{/admin/categories/searchpaginated}" method="get"
+                          class="d-flex align-items-center gap-2">
+                        <input type="hidden" name="name" th:value="${name}"/>
+                        <label class="small text-muted mb-0" th:text="#{pagination.size}">Hiển thị</label>
+                        <select name="size" class="form-select form-select-sm w-auto" onchange="this.form.submit()">
+                            <option value="3" th:selected="${categoryPage.size == 3}">3</option>
+                            <option value="5" th:selected="${categoryPage.size == 5}">5</option>
+                            <option value="10" th:selected="${categoryPage.size == 10}">10</option>
+                            <option value="15" th:selected="${categoryPage.size == 15}">15</option>
+                            <option value="20" th:selected="${categoryPage.size == 20}">20</option>
+                        </select>
+                        <span class="small text-muted" th:text="#{pagination.rows}">dòng / trang</span>
+                    </form>
+                </div>
+                <div class="col-md-8">
+                    <nav th:if="${categoryPage.totalPages > 0}">
+                        <ul class="pagination pagination-sm justify-content-md-end mb-0">
+                            <li class="page-item" th:classappend="${categoryPage.first} ? 'disabled'">
+                                <a class="page-link"
+                                   th:href="@{/admin/categories/searchpaginated(name=${name},size=${categoryPage.size},page=1)}"
+                                   th:text="#{pagination.first}">First</a>
+                            </li>
+                            <li class="page-item" th:each="pageNumber : ${pageNumbers}"
+                                th:classappend="${pageNumber == categoryPage.number + 1} ? 'active'">
+                                <a class="page-link"
+                                   th:href="@{/admin/categories/searchpaginated(name=${name},size=${categoryPage.size},page=${pageNumber})}"
+                                   th:text="${pageNumber}">1</a>
+                            </li>
+                            <li class="page-item" th:classappend="${categoryPage.last} ? 'disabled'">
+                                <a class="page-link"
+                                   th:href="@{/admin/categories/searchpaginated(name=${name},size=${categoryPage.size},page=${categoryPage.totalPages})}"
+                                   th:text="#{pagination.last}">Last</a>
+                            </li>
+                        </ul>
+                    </nav>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="confirmationId" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content border-0 shadow-lg" style="border-radius:16px;">
+                <div class="modal-header border-bottom">
+                    <h5 class="modal-title text-danger fw-bold" th:text="#{category.modal.title}">Xác nhận xóa</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <span th:text="#{category.modal.confirm}">Bạn có chắc chắn muốn xóa danh mục</span>
+                    <strong id="categoryNameConfirm"></strong>?
+                </div>
+                <div class="modal-footer border-top">
+                    <button type="button" class="btn btn-outline-secondary rounded-pill px-3" data-bs-dismiss="modal"
+                            th:text="#{category.modal.close}">Đóng</button>
+                    <a id="yesOption" href="#" class="btn btn-danger rounded-pill px-3" th:text="#{category.modal.yes}">Xóa</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script th:inline="javascript">
+        function showConfirmation(id, name) {
+            document.getElementById('categoryNameConfirm').innerText = name;
+            document.getElementById('yesOption').setAttribute('href',
+                /*[[@{/admin/categories/delete/}]]*/ '/admin/categories/delete/' + id);
+            bootstrap.Modal.getOrCreateInstance(document.getElementById('confirmationId')).show();
+        }
+    </script>
+</section>
+</body>
+</html>

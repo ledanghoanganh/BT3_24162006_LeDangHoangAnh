@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{admin/layout-admin.html}">
+<head>
+    <title>Thêm Người dùng Mới</title>
+</head>
+<body>
+<section layout:fragment="content">
+    <div class="vh-page-header">
+        <div class="vh-title-group">
+            <div class="vh-title-icon vh-icon-indigo">
+                <i class="fa fa-user-plus"></i>
+            </div>
+            <div>
+                <h1 class="vh-page-title">Thêm Người dùng Mới</h1>
+                <p class="vh-page-subtitle">Tạo tài khoản mới cho quản trị viên hoặc thành viên</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="card vh-card" style="max-width: 780px;">
+        <div class="card-header fw-semibold vh-heading">
+            <i class="fa fa-id-card me-2 text-primary"></i>Thông tin tài khoản mới
+        </div>
+        <div class="card-body p-4">
+            <div class="alert alert-danger py-2 mb-3 border-0" th:if="${error != null}">
+                <i class="fa fa-exclamation-triangle me-1"></i> [[${error}]]
+            </div>
+
+            <form th:action="@{/admin/users/insert}" method="post" enctype="multipart/form-data">
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold">Tên đăng nhập <span class="text-danger">*</span></label>
+                        <input type="text" name="username" class="form-control" required placeholder="Tối thiểu 3 ký tự" autofocus>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold">Mật khẩu <span class="text-danger">*</span></label>
+                        <input type="password" name="password" class="form-control" required placeholder="Tối thiểu 6 ký tự">
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold">Họ và tên <span class="text-danger">*</span></label>
+                        <input type="text" name="fullname" class="form-control" required placeholder="Nguyễn Văn A">
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold">Email <span class="text-danger">*</span></label>
+                        <input type="email" name="email" class="form-control" required placeholder="example@gmail.com">
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label fw-semibold">Số điện thoại</label>
+                        <input type="text" name="phone" class="form-control" placeholder="0912345678">
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label fw-semibold">Vai trò (Role)</label>
+                        <select name="roleid" class="form-select">
+                            <option value="5" selected>Thành viên (User)</option>
+                            <option value="2">Quản lý (Manager)</option>
+                            <option value="1">Quản trị viên (Admin)</option>
+                        </select>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label fw-semibold">Trạng thái</label>
+                        <select name="status" class="form-select">
+                            <option value="1" selected>Hoạt động</option>
+                            <option value="0">Chưa kích hoạt / Khóa</option>
+                        </select>
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label fw-semibold">Ảnh đại diện (Upload lên Cloudinary hoặc dán URL)</label>
+                        <input type="file" name="avatarFile" class="form-control mb-2" accept="image/*">
+                        <input type="text" name="avatarUrl" class="form-control" placeholder="Hoặc dán URL ảnh trực tiếp...">
+                    </div>
+                </div>
+
+                <div class="mt-4 pt-3 border-top d-flex gap-2">
+                    <button type="submit" class="btn btn-primary rounded-pill px-4 fw-semibold">
+                        <i class="fa fa-save me-1"></i> Lưu tài khoản
+                    </button>
+                    <a th:href="@{/admin/users}" class="btn btn-outline-secondary rounded-pill px-3">Hủy bỏ</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</section>
+</body>
+</html>

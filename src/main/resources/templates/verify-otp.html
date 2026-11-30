@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout-auth.html}">
+<head>
+    <title>Kích hoạt tài khoản</title>
+    <style>
+        .otp-input {
+            letter-spacing: 8px;
+            font-size: 24px;
+            text-align: center;
+            font-weight: bold;
+            height: 54px;
+        }
+    </style>
+</head>
+<body>
+<div layout:fragment="content">
+    <div class="card vh-auth-card border-0" style="width: 100%; max-width: 440px;">
+        <div class="card-body p-4 p-md-5">
+            <div class="text-center mb-4">
+                <div class="vh-title-icon vh-icon-indigo mx-auto mb-3" style="width:54px;height:54px;font-size:1.35rem;">
+                    <i class="fa fa-envelope-open"></i>
+                </div>
+                <h4 class="fw-bold mb-1">Kích Hoạt Tài Khoản</h4>
+                <p class="text-muted small mb-0">
+                    Mã OTP 6 số đã được gửi tới email <strong th:text="${session.REGISTER_EMAIL}">email</strong>
+                </p>
+            </div>
+
+            <div class="alert alert-danger py-2 mb-3 small border-0" th:if="${error != null}">
+                <i class="fa fa-exclamation-circle me-1"></i> [[${error}]]
+            </div>
+            <div class="alert alert-success py-2 mb-3 small border-0" th:if="${message != null}">
+                <i class="fa fa-check-circle me-1"></i> [[${message}]]
+            </div>
+
+            <form th:action="@{/verify-otp}" method="post" class="mb-3">
+                <div class="mb-4">
+                    <input type="text" name="otp" maxlength="6" class="form-control otp-input vh-tabular" placeholder="------" required autofocus>
+                </div>
+
+                <button type="submit" class="btn btn-primary rounded-pill w-100 py-2 fw-semibold">
+                    <i class="fa fa-check me-1"></i> Xác nhận kích hoạt
+                </button>
+            </form>
+
+            <div class="d-flex justify-content-between align-items-center small text-muted border-top pt-3">
+                <form th:action="@{/verify-otp}" method="post" class="d-inline">
+                    <input type="hidden" name="action" value="resend">
+                    <button type="submit" class="btn btn-link p-0 text-decoration-none small">Gửi lại mã OTP</button>
+                </form>
+                <a th:href="@{/login}" class="text-decoration-none">Quay lại đăng nhập</a>
+            </div>
+        </div>
+    </div>
+</div>
+</body>
+</html>

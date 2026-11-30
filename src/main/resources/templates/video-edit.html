@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout.html}">
+<head>
+    <title>Chỉnh Sửa Video</title>
+</head>
+<body>
+<section layout:fragment="content">
+    <div style="max-width: 800px;" class="mx-auto">
+        <div class="vh-page-header">
+            <div class="vh-title-group">
+                <div class="vh-title-icon vh-icon-rose">
+                    <i class="fa fa-edit"></i>
+                </div>
+                <div>
+                    <h1 class="vh-page-title">Chỉnh Sửa Video</h1>
+                    <p class="vh-page-subtitle">Cập nhật thông tin video của bạn</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="card vh-card">
+            <div class="card-body p-4">
+                <div class="alert alert-danger py-2 mb-3 border-0" th:if="${error != null}">
+                    <i class="fa fa-exclamation-triangle me-1"></i> [[${error}]]
+                </div>
+
+                <form th:action="@{/video/update}" method="post" enctype="multipart/form-data">
+                    <input type="hidden" name="videoId" th:value="${video.videoId}">
+
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Mã Video (VideoId):</label>
+                        <input type="text" class="form-control bg-light" th:value="${video.videoId}" disabled readonly>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Tiêu đề Video: <span class="text-danger">*</span></label>
+                        <input type="text" name="title" class="form-control" th:value="${video.title}" required autofocus>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Mô tả Video:</label>
+                        <textarea name="description" rows="3" class="form-control" th:text="${video.description}"></textarea>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold"><i class="fa fa-image me-1"></i> Ảnh bìa Poster (Thumbnail):</label>
+                        <div class="mb-2" th:if="${!#strings.isEmpty(video.poster)}">
+                            <img th:if="${video.poster.startsWith('http')}" th:src="${video.poster}" height="90" class="rounded-3 border" alt="Poster">
+                            <img th:unless="${video.poster.startsWith('http')}" th:src="@{/image(fname=${video.poster})}" height="90" class="rounded-3 border" alt="Poster">
+                        </div>
+                        <input type="file" name="posterFile" class="form-control" accept="image/*">
+                        <small class="text-muted">Hoặc đổi link URL ảnh mới:</small>
+                        <input type="text" name="posterUrl" class="form-control mt-1" th:value="${video.poster}">
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Chuyên mục:</label>
+                        <select name="categoryId" class="form-select">
+                            <option value="">-- Chọn danh mục (Không bắt buộc) --</option>
+                            <option th:each="c : ${categories}" th:value="${c.categoryid}" th:text="${c.categoryname}"
+                                    th:selected="${video.category != null and video.category.categoryid == c.categoryid}">Cate</option>
+                        </select>
+                    </div>
+
+                    <div class="mt-4 pt-3 border-top d-flex gap-2">
+                        <button type="submit" class="btn btn-primary rounded-pill px-4 fw-semibold">
+                            <i class="fa fa-save me-1"></i> Cập nhật thay đổi
+                        </button>
+                        <a th:href="@{/video}" class="btn btn-outline-secondary rounded-pill px-3">Hủy bỏ</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</section>
+</body>
+</html>

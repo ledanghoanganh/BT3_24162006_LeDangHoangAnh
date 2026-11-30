@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{admin/layout-admin.html}">
+<head>
+    <title>Quản lý Video</title>
+    <style>
+        .video-thumb-img {
+            width: 112px;
+            height: 64px;
+            object-fit: cover;
+            border-radius: 8px;
+            border: 1px solid #E2E8F0;
+        }
+    </style>
+</head>
+<body>
+<section layout:fragment="content">
+    <div class="vh-page-header">
+        <div class="vh-title-group">
+            <div class="vh-title-icon vh-icon-rose">
+                <i class="fa fa-video-camera"></i>
+            </div>
+            <div>
+                <h1 class="vh-page-title">Quản lý Video</h1>
+                <p class="vh-page-subtitle">Quản lý danh sách video và tải lên video mới</p>
+            </div>
+        </div>
+        <a th:href="@{/admin/video/add}" class="btn vh-btn-rose rounded-pill px-3 fw-semibold">
+            <i class="fa fa-plus me-1"></i> Thêm video mới
+        </a>
+    </div>
+
+    <div class="card vh-card">
+        <div class="card-header fw-semibold vh-heading">
+            <i class="fa fa-list me-2 text-danger"></i>Danh sách video
+        </div>
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table vh-table align-middle">
+                    <thead>
+                    <tr>
+                        <th style="width: 60px;">STT</th>
+                        <th style="width: 130px;">Hình ảnh</th>
+                        <th>Tiêu đề video</th>
+                        <th style="width: 150px;">Người đăng</th>
+                        <th style="width: 100px;">Lượt xem</th>
+                        <th style="width: 120px;">Trạng thái</th>
+                        <th style="width: 150px;" class="text-end">Hành động</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="v, loop : ${listvideo}">
+                        <td class="text-muted vh-tabular fw-semibold" th:text="${loop.index + 1}">1</td>
+                        <td>
+                            <img th:if="${!#strings.isEmpty(v.poster) and v.poster.startsWith('http')}"
+                                 th:src="${v.poster}" class="video-thumb-img" th:alt="${v.title}">
+                            <img th:unless="${!#strings.isEmpty(v.poster) and v.poster.startsWith('http')}"
+                                 th:src="@{/image(fname=${v.poster})}" class="video-thumb-img" th:alt="${v.title}"
+                                 onerror="this.onerror=null;this.src='/images/avatar-placeholder.svg';">
+                        </td>
+                        <td>
+                            <a th:href="@{/video/detail(id=${v.videoId})}" target="_blank"
+                               class="fw-semibold text-dark text-decoration-none" th:text="${v.title}">Title</a>
+                            <p class="text-muted small mb-0 text-truncate" style="max-width: 360px;"
+                               th:text="${v.description}">desc</p>
+                        </td>
+                        <td class="fw-medium" th:text="${v.user != null ? v.user.fullname : 'Admin'}">Admin</td>
+                        <td class="vh-tabular"><span class="vh-badge vh-badge-indigo" th:text="${v.views}">0</span></td>
+                        <td>
+                            <span th:if="${v.active == 1}" class="vh-badge vh-badge-success">Hoạt động</span>
+                            <span th:unless="${v.active == 1}" class="vh-badge vh-badge-slate">Tạm khóa</span>
+                        </td>
+                        <td class="text-end">
+                            <a th:href="@{/video/detail(id=${v.videoId})}" target="_blank"
+                               class="btn btn-sm btn-outline-success vh-icon-btn me-1" title="Phát video">
+                                <i class="fa fa-play"></i>
+                            </a>
+                            <a th:href="@{/admin/video/edit(id=${v.videoId})}"
+                               class="btn btn-sm btn-outline-primary vh-icon-btn me-1" title="Sửa">
+                                <i class="fa fa-pencil"></i>
+                            </a>
+                            <a th:href="@{/admin/video/delete(id=${v.videoId})}"
+                               class="btn btn-sm btn-outline-danger vh-icon-btn" title="Xóa"
+                               onclick="return confirm('Bạn chắc chắn muốn xóa video này?');">
+                                <i class="fa fa-trash"></i>
+                            </a>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</section>
+</body>
+</html>
